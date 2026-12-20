@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>GT BINGO DRAW v17</title><style>:root{font-family:system-ui,sans-serif;color:#fff;background:#10101d}*{box-sizing:border-box}body{margin:0}header{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;background:#181827}h1{font-size:20px;margin:0}button,input{font:inherit}button{cursor:pointer;border:0;border-radius:12px;padding:12px 18px;font-weight:700}main{max-width:850px;margin:auto;padding:20px;text-align:center}.wheel-wrap{position:relative;max-width:480px;margin:15px auto}.pointer{position:absolute;top:-7px;left:50%;transform:translateX(-50%);z-index:2;font-size:36px;color:white;text-shadow:0 2px 4px #000}canvas{width:100%;display:block}#start{background:#ff8a00;color:#151515;font-size:25px;width:min(100%,420px);margin:10px auto}#result{font-size:20px;font-weight:800;min-height:42px;margin:10px}#prize-result{font-size:clamp(25px,6vw,42px);font-weight:900;color:#ffce77;min-height:55px;overflow-wrap:anywhere;margin:4px auto 12px;max-width:760px}#prize-result:empty{min-height:0}#hint{color:#bdbdc9;font-size:13px}#admin{display:none;background:#1c1c2b;text-align:left;padding:20px;border-radius:18px;margin-top:30px}#admin.open{display:block}.controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}.controls input{width:90px;background:#29293b;border:1px solid #555;color:white;padding:10px;border-radius:9px}.controls button,.secondary{background:#35354b;color:white}.prizes{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;max-height:300px;overflow:auto}.prize{background:#29293b;padding:9px;border-radius:9px;font-size:13px}.prize input{width:100%;margin-top:5px;background:#141422;color:white;border:1px solid #555;border-radius:6px;padding:6px}.prize label{display:flex;align-items:center;gap:6px;margin-top:7px}.prize input[type=checkbox]{width:auto}.taken{opacity:.5}.pill{border-radius:30px;background:#29293b;padding:7px 12px;font-size:12px}.danger{background:#772e3c;color:white}footer{color:#aaa;font-size:12px;margin:20px}#mode{font-weight:700}details{margin:14px 0}summary{cursor:pointer}#history{font-size:13px;color:#ccc;line-height:1.8} .hidden{display:none}
+.audience-tabs{display:flex;justify-content:center;gap:12px;margin:0 auto 18px;max-width:440px}.audience{flex:1;border-radius:999px;background:#ffffff24;color:white;border:2px solid #ffffff44;padding:11px;font-weight:900}.audience.active{background:linear-gradient(120deg,#ffb3d8,#ffdf88);color:#70234e;box-shadow:0 4px 16px #ff6eb955}
+body.kids-theme{background:radial-gradient(circle at 20% 20%,#7cddff 0,transparent 30%),radial-gradient(circle at 80% 35%,#ffabde 0,transparent 35%),linear-gradient(145deg,#6345c4,#297bc6 48%,#27bb9b);min-height:100vh}
+body.kids-theme header{background:#492b91d9}body.kids-theme .draw-stage{background:linear-gradient(135deg,#fff7c9,#fff,#ffe5f6)!important;border:7px solid #ffdf58!important;box-shadow:0 0 30px #ffed86!important}body.kids-theme .draw-label{color:#ec4c98!important}body.kids-theme #draw-number{color:#8b4cda!important;text-shadow:3px 5px #ffc1eb!important}body.kids-theme #start{background:linear-gradient(110deg,#ff73c8,#ffbb46)!important}body.kids-theme #prize-result{color:#fff35e!important}body.kids-theme .audience.active{background:linear-gradient(110deg,#8cf7ff,#ffe27e);color:#4a328e}
+</style><style>
+.draw-stage{margin:22px auto 12px;max-width:540px;min-height:310px;border-radius:26px;background:radial-gradient(circle at 50% 30%,#54341e,#211b30 65%,#12121f);border:2px solid #f59e0b;box-shadow:0 0 35px #ff8a0040,inset 0 0 28px #ffac2830;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px}
+.draw-label{font-size:15px;font-weight:900;letter-spacing:.25em;color:#ffcd7a}
+#draw-number{font-size:clamp(100px,30vw,175px);font-weight:1000;line-height:1.12;letter-spacing:-.06em;color:white;text-shadow:0 0 24px #ff9a21,0 5px 0 #b34e00;font-variant-numeric:tabular-nums}
+.draw-sub{font-size:12px;letter-spacing:.22em;color:#ffd7a5}
+.draw-stage.active{animation:drawpulse .22s infinite alternate}
+.draw-stage.win{animation:winpulse .65s ease-in-out 3}
+@keyframes drawpulse{from{box-shadow:0 0 18px #ff8a0040}to{box-shadow:0 0 55px #ff8a00a0}}
+@keyframes winpulse{50%{transform:scale(1.025);box-shadow:0 0 80px #ffc43b}}
+@media(max-width:480px){.draw-stage{min-height:270px;margin-top:16px}}
+
+.operator-switch{display:flex;align-items:center;justify-content:center;gap:12px;margin:16px auto 4px;flex-wrap:wrap}.operator-switch .switch-label{font-size:13px;color:#c5c5d0;font-weight:700}.switch-options{display:flex;background:#29293b;border:1px solid #555;border-radius:15px;padding:4px;gap:4px}.switch-options button{font-size:15px;padding:11px 18px;background:transparent;color:#ccc;border-radius:11px}.switch-options button.selected{background:#ff8a00;color:#18121a}.remaining{font-size:12px;color:#c4c4d0;margin-top:6px}
+#mode-light{position:fixed;right:7px;bottom:7px;z-index:30;width:20px;height:20px;min-width:20px;min-height:20px;padding:0;border-radius:50%;border:1px solid #4a4a50;background:#25252c;box-shadow:inset 0 1px 3px #0009;opacity:.7;transition:background .15s,box-shadow .15s}#mode-light.lit{background:#44c767;border-color:#67d889;box-shadow:0 0 6px #44c76788}#mode-light:disabled{opacity:.3;cursor:not-allowed}#mode-light:focus-visible{outline:2px solid white;outline-offset:3px}
+
+.audience-tabs{display:flex;justify-content:center;gap:12px;margin:0 auto 18px;max-width:440px}.audience{flex:1;border-radius:999px;background:#ffffff24;color:white;border:2px solid #ffffff44;padding:11px;font-weight:900}.audience.active{background:linear-gradient(120deg,#ffb3d8,#ffdf88);color:#70234e;box-shadow:0 4px 16px #ff6eb955}
+body.kids-theme{background:radial-gradient(circle at 20% 20%,#7cddff 0,transparent 30%),radial-gradient(circle at 80% 35%,#ffabde 0,transparent 35%),linear-gradient(145deg,#6345c4,#297bc6 48%,#27bb9b);min-height:100vh}
+body.kids-theme header{background:#492b91d9}body.kids-theme .draw-stage{background:linear-gradient(135deg,#fff7c9,#fff,#ffe5f6)!important;border:7px solid #ffdf58!important;box-shadow:0 0 30px #ffed86!important}body.kids-theme .draw-label{color:#ec4c98!important}body.kids-theme #draw-number{color:#8b4cda!important;text-shadow:3px 5px #ffc1eb!important}body.kids-theme #start{background:linear-gradient(110deg,#ff73c8,#ffbb46)!important}body.kids-theme #prize-result{color:#fff35e!important}body.kids-theme .audience.active{background:linear-gradient(110deg,#8cf7ff,#ffe27e);color:#4a328e}
+</style><style id="cute-v9">
+:root{font-family:'Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif;color:#77334d;background:#ffe9ee}
+body{min-height:100vh;background:radial-gradient(circle at 50% 30%,#fff5dc 0%,#ffe6ef 48%,#f6c5dc 100%);overflow-x:hidden}
+body:before,body:after{content:'';position:fixed;top:0;width:22vw;height:40vh;z-index:-1;pointer-events:none;background:linear-gradient(120deg,#a52154,#f25d81 40%,#b72c61 70%,#861c4a);border-radius:0 0 85% 15%;box-shadow:0 12px 25px #a52c5d35}
+body:before{left:0}body:after{right:0;transform:scaleX(-1)}
+header{background:linear-gradient(90deg,#a8225a,#dc3974,#a8225a);border-bottom:4px solid #ffd17b;box-shadow:0 5px 18px #b1356633;padding:14px clamp(12px,3vw,32px);color:#fff}
+h1{font-size:clamp(19px,4vw,32px);letter-spacing:.045em;text-shadow:0 3px 0 #912052}h1 small{font-size:11px;color:#ffe3a0}
+header button{background:#fff7f6!important;color:#8d3353!important;border:2px solid #f6b5cc;box-shadow:0 4px 0 #8e2c58}
+main{max-width:950px;padding:clamp(12px,3vw,26px)}
+.draw-stage{position:relative;isolation:isolate;max-width:750px;min-height:360px;margin:20px auto 16px;padding:45px 18px 24px;border:10px solid #ffc96d;border-radius:45px;background:radial-gradient(ellipse at 50% 42%,#fffdf6 0%,#fff1cf 60%,#ffdfb4 100%);box-shadow:0 0 0 5px #ff8d9d,0 0 0 9px #fff2b4,0 13px 30px #b74c764d,inset 0 0 35px #ffbc8059;gap:4px}
+.draw-stage:before{content:'✦  ✨  ✦  ✨  ✦';position:absolute;top:7px;left:0;right:0;font-size:18px;color:#e7a42b;letter-spacing:1.2em;white-space:nowrap;overflow:hidden;opacity:.8}
+.draw-stage:after{content:'🎁';position:absolute;bottom:12px;right:20px;font-size:35px;opacity:.85;filter:drop-shadow(0 3px 3px #d06e8d66)}
+.draw-label{position:relative;background:linear-gradient(#ff4e8b,#d92868);color:white;font-size:clamp(15px,3vw,26px);letter-spacing:.09em;padding:12px 25px;border-radius:16px;border:3px solid #ffc17c;box-shadow:0 5px 0 #a72857,0 8px 15px #a7285733;text-shadow:0 2px 0 #a32a56;z-index:1}
+#draw-number{font-size:clamp(110px,29vw,210px);line-height:1.04;letter-spacing:-.06em;color:#f63e85;-webkit-text-stroke:3px #fff;text-shadow:0 5px 0 #b92b65,0 10px 12px #d04a7c6b,0 0 30px #ff9a8e;font-weight:1000}
+.draw-sub{color:#b56d59;font-weight:900;letter-spacing:.16em}
+#result{color:#a62e59;font-size:clamp(19px,4vw,27px);text-shadow:0 1px white;margin-top:18px}
+#prize-result{color:#d92c6d;background:linear-gradient(90deg,#fff4cf,#fff9e9,#fff4cf);border:3px solid #f2bc55;border-radius:19px;box-shadow:0 5px 0 #e6aa56,0 9px 18px #d28b7740;padding:10px 16px;max-width:650px;font-size:clamp(23px,5vw,39px)}
+#prize-result:empty{display:none}
+#start{background:linear-gradient(#ff82b0,#fa387d 50%,#d71f66);color:white;font-size:clamp(25px,5vw,36px);border:4px solid #ffd49b;border-radius:60px;box-shadow:0 7px 0 #9e235a,0 12px 22px #c7346970;text-shadow:0 2px #ac2358;max-width:440px;margin:18px auto 12px;transition:transform .15s}
+#start:active:not(:disabled){transform:translateY(5px);box-shadow:0 2px 0 #9e235a}
+#start:disabled{opacity:.55;cursor:default}
+#hint,footer{color:#975d70}
+#admin{background:#fff9fa;color:#653a50;border:3px solid #f3abc3;box-shadow:0 9px 20px #ba5b8040}
+#admin h2{color:#bc2c68}#admin p{color:#805d6b!important}
+.controls input,.prize input{background:#fff;color:#543648;border-color:#e5b1c6}.controls button,.secondary{background:#f7dce8;color:#813454}
+.prize,.pill{background:#ffebf2;color:#6d3d55}.danger{background:#c63261;color:#fff}#history{color:#74475b}
+.draw-stage.active{animation:drawpulse .22s infinite alternate}.draw-stage.win{animation:winpulse .65s ease-in-out 3}
+@keyframes drawpulse{from{box-shadow:0 0 0 5px #ff8d9d,0 0 0 9px #fff2b4,0 8px 20px #ff719d80}to{box-shadow:0 0 0 5px #ff8d9d,0 0 0 9px #fff2b4,0 8px 65px #ff4699a0}}
+@keyframes winpulse{50%{transform:scale(1.025);filter:brightness(1.09)}}
+#mode-light{right:6px;bottom:6px;width:18px;height:18px;min-width:18px;min-height:18px}
+@media(max-width:480px){.draw-stage{min-height:310px;border-width:7px;border-radius:28px;padding:38px 8px 18px}.draw-label{padding:10px 12px}#draw-number{-webkit-text-stroke:2px white}.draw-stage:after{font-size:24px}#admin{padding:12px}}
+@media(prefers-reduced-motion:reduce){.draw-stage.active,.draw-stage.win{animation:none}}
+
+.audience-tabs{display:flex;justify-content:center;gap:12px;margin:0 auto 18px;max-width:440px}.audience{flex:1;border-radius:999px;background:#ffffff24;color:white;border:2px solid #ffffff44;padding:11px;font-weight:900}.audience.active{background:linear-gradient(120deg,#ffb3d8,#ffdf88);color:#70234e;box-shadow:0 4px 16px #ff6eb955}
+body.kids-theme{background:radial-gradient(circle at 20% 20%,#7cddff 0,transparent 30%),radial-gradient(circle at 80% 35%,#ffabde 0,transparent 35%),linear-gradient(145deg,#6345c4,#297bc6 48%,#27bb9b);min-height:100vh}
+body.kids-theme header{background:#492b91d9}body.kids-theme .draw-stage{background:linear-gradient(135deg,#fff7c9,#fff,#ffe5f6)!important;border:7px solid #ffdf58!important;box-shadow:0 0 30px #ffed86!important}body.kids-theme .draw-label{color:#ec4c98!important}body.kids-theme #draw-number{color:#8b4cda!important;text-shadow:3px 5px #ffc1eb!important}body.kids-theme #start{background:linear-gradient(110deg,#ff73c8,#ffbb46)!important}body.kids-theme #prize-result{color:#fff35e!important}body.kids-theme .audience.active{background:linear-gradient(110deg,#8cf7ff,#ffe27e);color:#4a328e}
+body.kids-theme #mode-light,body.kids-theme #staff,body.kids-theme #guest,body.kids-theme #mode,body.kids-theme #admin .controls:has(#staff){display:none!important}
+body.kids-theme .prize label{display:none!important}
+body.kids-theme #admin .top-instructions{display:none!important}
+</style><style>
+.game-tabs{display:flex;justify-content:center;gap:9px;margin:12px auto;max-width:650px}.game-tabs button{flex:1;background:#ffffff25;color:white;border:2px solid #ffffff50}.game-tabs button.selected{background:#fff0ac;color:#9d315e;border-color:white}#bingo-view{display:none}body.bingo-on #bingo-view{display:block}body.bingo-on .draw-stage,body.bingo-on #result,body.bingo-on #prize-result,body.bingo-on #start,body.bingo-on #hint,body.bingo-on #mode-light{display:none!important}.bingo-card{max-width:750px;margin:16px auto;padding:18px;border:6px solid #ffe07c;border-radius:26px;background:#fff9ed;color:#4c3152;box-shadow:0 8px 25px #4d254d50}.bingo-number{font-size:clamp(90px,26vw,170px);font-weight:1000;color:#f63e85;line-height:1.1}.bingo-board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:12px auto;max-width:650px}.bingo-column{display:grid;gap:5px}.bingo-head{background:#f54e92;color:white;padding:9px 2px;border-radius:8px;font-size:24px;font-weight:900}.bingo-cell{border:1px solid #d7c6d3;background:#fff;border-radius:8px;padding:8px 0;font-weight:800;font-size:clamp(12px,3vw,20px)}.bingo-cell.hit{background:#ffca54;color:#713a05;border:2px solid #d48b12}.bingo-actions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap}.bingo-actions button{background:#f34e94;color:white}.bingo-actions .secondary{background:#755f83;color:white}.bingo-history{overflow-wrap:anywhere;font-weight:700;line-height:2}#bingo-check{display:none}#bingo-check.open{display:block}.bingo-check-note{font-size:13px;color:#755b74}
+</style><style id="gt-v14-redesign">
+/* Adult: restrained champagne, ink and rose-gold */
+body:not(.kids-theme){color:#f8f1e8;background:radial-gradient(ellipse at 50% -20%,#50413e 0%,#171b29 52%,#0b101b 100%)}
+body:not(.kids-theme):before,body:not(.kids-theme):after{display:none}
+body:not(.kids-theme) header{background:#111724e8;border-bottom:1px solid #c5a87a66;box-shadow:0 8px 30px #0005}
+body:not(.kids-theme) h1{font-family:Georgia,'Yu Mincho',serif;letter-spacing:.12em;text-shadow:none;font-weight:700}
+body:not(.kids-theme) h1 small{color:#cbb890}
+body:not(.kids-theme) .draw-stage{border:2px solid #d2b889;border-radius:24px;background:radial-gradient(ellipse at 50% 35%,#34384b 0%,#171d2c 60%,#101520 100%);box-shadow:0 0 0 7px #c5a87918,0 20px 60px #0009,inset 0 0 50px #cbb88a12}
+body:not(.kids-theme) .draw-stage:before{content:'✦  ✦  ✦';letter-spacing:1.5em;color:#c8a975;opacity:.6}
+body:not(.kids-theme) .draw-stage:after{content:'✧';font-size:48px;color:#c8a975}
+body:not(.kids-theme) .draw-label{background:transparent;color:#e9d6af;border:1px solid #cbb58a80;border-radius:999px;box-shadow:none;text-shadow:none;letter-spacing:.19em;font-family:Georgia,serif}
+body:not(.kids-theme) #draw-number{color:#fff8e8;text-shadow:0 0 35px #e9c98e70,0 4px 20px #0009}
+body:not(.kids-theme) .draw-sub{color:#cfb98f}
+body:not(.kids-theme) #start,body:not(.kids-theme) #bingo-start{background:linear-gradient(120deg,#e8d4ad,#b99867)!important;color:#22202b!important;border-radius:999px;box-shadow:0 9px 22px #0006}
+body:not(.kids-theme) #prize-result{color:#f2d9a2!important;text-shadow:0 3px 12px #0007}
+body:not(.kids-theme) .audience,body:not(.kids-theme) .game-tabs button{background:#ffffff0c;color:#f4e9d6;border:1px solid #d4bb8b70;box-shadow:none}
+body:not(.kids-theme) .audience.active,body:not(.kids-theme) .game-tabs button.selected{background:#e6d2a7;color:#202536;border-color:#e6d2a7;box-shadow:0 4px 20px #c3a56c35}
+body:not(.kids-theme) #admin{background:#1c2332;color:#f6f0e7;border:1px solid #c7ad7a55}
+body:not(.kids-theme) .bingo-card{background:#222a3a;color:#f7ecdb;border:2px solid #d2b889;box-shadow:0 16px 35px #0005}
+body:not(.kids-theme) .bingo-number{color:#f3d6a0}
+body:not(.kids-theme) .bingo-cell{background:#30384b;color:#f4ecdf;border-color:#5c5c68}
+body:not(.kids-theme) .bingo-cell.hit{background:#dfc28c;color:#292536}
+/* Kids: playful rainbow, bright blocks, rounded bubbly shapes */
+body.kids-theme{color:#28305b;background:radial-gradient(circle at 12% 12%,#fff8a8 0 9%,transparent 10%),radial-gradient(circle at 90% 20%,#ffb9e6 0 12%,transparent 13%),radial-gradient(circle at 15% 80%,#9df7d3 0 13%,transparent 14%),linear-gradient(145deg,#a8e9ff 0%,#d3b7ff 50%,#ffe5a1 100%)}
+body.kids-theme:before,body.kids-theme:after{display:none}
+body.kids-theme header{background:linear-gradient(90deg,#ff61a7,#ff9c52,#7e79ff);border-bottom:6px solid #fff;box-shadow:0 6px 0 #6754ae22;color:#fff}
+body.kids-theme h1{font-weight:1000;letter-spacing:.01em;text-shadow:2px 3px 0 #7854b2}
+body.kids-theme .draw-stage{border:9px solid #fff!important;border-radius:46px;background:radial-gradient(circle at 50% 40%,#fff 0%,#fff4b6 72%,#ffd7f4 100%)!important;box-shadow:0 0 0 7px #ff7ec4,0 18px 0 #7456c544,0 25px 40px #7152b04a!important;transform:rotate(-.4deg)}
+body.kids-theme .draw-stage:before{content:'⭐ 🌈 ⭐ 🌈 ⭐';letter-spacing:.7em;opacity:1}
+body.kids-theme .draw-stage:after{content:'🎈🎁';font-size:32px}
+body.kids-theme .draw-label{background:linear-gradient(90deg,#ff64a6,#ff9c49,#9a74f9);color:#fff!important;border:4px solid #fff;border-radius:30px;box-shadow:0 6px 0 #ad68c5;text-shadow:1px 2px 0 #8954a5;letter-spacing:.05em}
+body.kids-theme #draw-number{color:#7b55e9!important;text-shadow:4px 6px 0 #ffb1d8,0 0 24px #fff!important}
+body.kids-theme .draw-sub{color:#9b57b7;font-weight:900}
+body.kids-theme #start,body.kids-theme #bingo-start{background:linear-gradient(110deg,#ff5a9d,#ffad3d)!important;color:white!important;border:4px solid #fff;border-radius:28px;box-shadow:0 8px 0 #cc568f,0 13px 20px #8554b644;text-shadow:1px 2px #b24b80}
+body.kids-theme #prize-result{color:#7134b8!important;text-shadow:2px 3px 0 #fff}
+body.kids-theme .audience,body.kids-theme .game-tabs button{background:#fff;color:#6a46b0;border:3px solid #fff;box-shadow:0 5px 0 #8c68bf55;border-radius:22px}
+body.kids-theme .audience.active,body.kids-theme .game-tabs button.selected{background:#ffe36e;color:#6e3a9a;border-color:#fff;box-shadow:0 5px 0 #f39a4d}
+body.kids-theme #admin{background:#fff8fe;color:#543579;border:5px solid #ffb1e0}
+body.kids-theme .bingo-card{background:#fffef5;color:#603f89;border:7px solid #ff8ad0;box-shadow:0 12px 0 #8065c344}
+body.kids-theme .bingo-number{color:#ff5f9f;text-shadow:3px 5px 0 #ffe19b}
+body.kids-theme .bingo-head{background:linear-gradient(135deg,#ff66a9,#8e6afa)}
+body.kids-theme .bingo-cell.hit{background:#ffe16b;color:#633977}
+@media(max-width:480px){body.kids-theme .draw-stage,body:not(.kids-theme) .draw-stage{min-height:290px;padding:40px 12px 20px}body.kids-theme .draw-label,body:not(.kids-theme) .draw-label{font-size:14px;padding:9px 12px}body.kids-theme .draw-stage:before{font-size:14px}}
+</style>
+<style id="gt-v15-adult-legibility">
+/* Adult only: improve contrast without changing kids theme or application logic. */
+body:not(.kids-theme){color:#fffaf2}
+body:not(.kids-theme) .draw-label{color:#fff3d5;font-weight:900;letter-spacing:.09em}
+body:not(.kids-theme) .draw-sub{color:#f5e4c5;font-size:15px;letter-spacing:.09em}
+body:not(.kids-theme) #draw-number{-webkit-text-stroke:0;color:#fffdf5;text-shadow:0 3px 14px #000,0 0 26px #e8c98b77}
+body:not(.kids-theme) #result{color:#fffaf0;text-shadow:0 2px 8px #000;font-size:clamp(22px,4.5vw,32px)}
+body:not(.kids-theme) #prize-result{color:#33271b!important;background:#fff1cf;border:3px solid #d8b26b;text-shadow:none;font-size:clamp(26px,5.5vw,44px);font-weight:900}
+body:not(.kids-theme) #hint,body:not(.kids-theme) footer{color:#f0e4d2;font-size:14px}
+body:not(.kids-theme) .audience,body:not(.kids-theme) .game-tabs button{color:#fffaf0;background:#303747;font-size:clamp(14px,3vw,18px);font-weight:900;border:2px solid #cdb889}
+body:not(.kids-theme) .audience.active,body:not(.kids-theme) .game-tabs button.selected{background:#f1dbad;color:#191c27;border-color:#f1dbad}
+body:not(.kids-theme) #start,body:not(.kids-theme) #bingo-start{background:linear-gradient(120deg,#fff0c9,#d8b779)!important;color:#171b26!important;font-weight:1000;text-shadow:none}
+body:not(.kids-theme) .bingo-card{color:#fffaf0;background:#222a3a}
+body:not(.kids-theme) .bingo-card>div[style]{color:#fff1cf!important;font-size:18px}
+body:not(.kids-theme) .bingo-check-note{color:#fff1cf;font-size:14px}
+body:not(.kids-theme) .bingo-cell{color:#fffaf0;font-size:clamp(14px,3.2vw,21px);font-weight:900}
+body:not(.kids-theme) .bingo-cell.hit{color:#211a15;background:#f7d68d}
+body:not(.kids-theme) #bingo-count,body:not(.kids-theme) #bingo-history{color:#fff4de;font-size:16px}
+body:not(.kids-theme) #admin p,body:not(.kids-theme) #admin p[style]{color:#f2e9dc!important;font-size:14px!important}
+body:not(.kids-theme) #admin .prize{background:#30394c;color:#fffaf0}
+body:not(.kids-theme) #admin .pill{background:#3b455b;color:#fffaf0}
+body:not(.kids-theme) #admin #history{color:#fff1d9}
+body:not(.kids-theme) #admin .controls button.secondary,body:not(.kids-theme) #admin .secondary{background:#e8d6b4;color:#22202b}
+body:not(.kids-theme) #admin input:not([type=checkbox]){background:#fffaf0;color:#171b26;border:2px solid #c9ad7b}
+@media(max-width:480px){body:not(.kids-theme) .draw-label{letter-spacing:.03em}body:not(.kids-theme) .draw-sub{font-size:13px}body:not(.kids-theme) #prize-result{padding:14px 10px}}
+</style><style id="gt-v17-shared-bingo-theme">
+/* Bingo is a single shared visual experience, independent of prize audience. */
+body.bingo-on,body.bingo-on.kids-theme,body.bingo-on:not(.kids-theme){
+ color:#543b78!important;min-height:100vh;
+ background:radial-gradient(circle at 10% 14%,#fff4a9 0 6%,transparent 19%),radial-gradient(circle at 88% 18%,#ffc3e4 0 8%,transparent 24%),radial-gradient(circle at 12% 78%,#a4f2e5 0 7%,transparent 24%),linear-gradient(145deg,#e3d0ff 0%,#ffe6f2 48%,#fff1bc 100%)!important;
+}
+body.bingo-on:before,body.bingo-on:after{display:none!important}
+body.bingo-on header{background:linear-gradient(100deg,#f66caa,#9b7cf3,#69bde7)!important;border-bottom:5px solid #fff!important;box-shadow:0 6px 16px #8e67b033!important;color:#fff!important}
+body.bingo-on h1{font-family:system-ui,'Yu Gothic',sans-serif!important;font-weight:1000!important;letter-spacing:.015em!important;text-shadow:1px 2px 0 #8754ac77!important}
+body.bingo-on h1 small{color:#fff9d9!important}
+body.bingo-on .audience,body.bingo-on .game-tabs button{background:#fff!important;color:#68458e!important;border:2px solid #fff!important;border-radius:22px!important;box-shadow:0 5px 0 #8b6ab44d!important;font-weight:900!important}
+body.bingo-on .audience.active,body.bingo-on .game-tabs button.selected{background:#ffe178!important;color:#603781!important;border-color:#fff!important;box-shadow:0 5px 0 #eea95a!important}
+body.bingo-on .bingo-card,body.bingo-on:not(.kids-theme) .bingo-card,body.bingo-on.kids-theme .bingo-card{background:linear-gradient(155deg,#fffefa,#fff4fc 60%,#fff8d9)!important;color:#543678!important;border:6px solid #fff!important;border-radius:32px!important;box-shadow:0 0 0 5px #ff9dce,0 13px 0 #ac8ce24d,0 22px 30px #8466a13b!important;padding:clamp(14px,3vw,28px)!important}
+body.bingo-on #bingo-view .bingo-card:first-child{position:relative;overflow:hidden}
+body.bingo-on #bingo-view .bingo-card:first-child:before{content:'⭐   🌈   ⭐';display:block;font-size:23px;letter-spacing:.3em;margin-bottom:6px}
+body.bingo-on #bingo-view .bingo-card>div:first-child{color:#9b3984!important;font-weight:1000!important;font-size:clamp(15px,3.4vw,22px)!important}
+body.bingo-on #bingo-letter{color:#8c52c4!important;font-size:clamp(29px,6vw,43px)!important;font-weight:1000!important}
+body.bingo-on .bingo-number,body.bingo-on:not(.kids-theme) .bingo-number{color:#f2519b!important;font-size:clamp(105px,27vw,190px)!important;line-height:1.08!important;text-shadow:4px 6px 0 #ffd2e8!important;-webkit-text-stroke:0!important}
+body.bingo-on #bingo-count{color:#704e96!important;font-size:17px!important;font-weight:900!important}
+body.bingo-on #bingo-start,body.bingo-on:not(.kids-theme) #bingo-start{background:linear-gradient(110deg,#ff62a8,#ffab5d)!important;color:#fff!important;border:3px solid #fff!important;border-radius:24px!important;box-shadow:0 6px 0 #c95b99!important;font-size:clamp(18px,4vw,24px)!important;text-shadow:0 1px 2px #a9417d!important}
+body.bingo-on .bingo-actions .secondary,body.bingo-on:not(.kids-theme) .bingo-actions .secondary{background:#8165c5!important;color:#fff!important;border:2px solid #fff!important;border-radius:18px!important;font-weight:900!important}
+body.bingo-on .bingo-head{background:linear-gradient(135deg,#f45ca3,#9b75ee)!important;color:#fff!important;border-radius:10px!important}
+body.bingo-on .bingo-cell,body.bingo-on:not(.kids-theme) .bingo-cell{background:#fff!important;color:#604879!important;border:2px solid #e4d7f3!important;font-size:clamp(13px,3vw,20px)!important;border-radius:9px!important}
+body.bingo-on .bingo-cell.hit,body.bingo-on:not(.kids-theme) .bingo-cell.hit{background:#ffe06d!important;color:#623d75!important;border:2px solid #efa43c!important;box-shadow:inset 0 0 0 1px #fff8d7!important}
+body.bingo-on .bingo-check-note,body.bingo-on #bingo-history{color:#674b88!important;font-weight:700!important}
+body.bingo-on #bingo-check h2{color:#9045a6!important}
+body.bingo-on #admin{background:#fffaff!important;color:#513b70!important;border:3px solid #efacd7!important}
+body.bingo-on #admin p,body.bingo-on #admin p[style]{color:#674b79!important}
+body.bingo-on #admin .pill,body.bingo-on #admin .prize{background:#f9e8f5!important;color:#533a6e!important}
+body.bingo-on #admin input:not([type=checkbox]){background:#fff!important;color:#453258!important;border:1px solid #d4aed9!important}
+body.bingo-on footer{color:#75558b!important}
+@media(max-width:480px){body.bingo-on .bingo-card{border-radius:23px!important}body.bingo-on .bingo-cell{padding:7px 0!important}}
+</style><link rel="icon" type="image/svg+xml" href="./icon.svg"><link rel="apple-touch-icon" href="./icon.svg"></head><body><header><h1>👑 GT BINGO DRAW <small>v17</small></h1><button aria-label="設定" class="secondary" id="gear" title="管理設定">⚙</button></header><main><nav class="audience-tabs"><button id="adult-tab" class="audience active" type="button">✨ 大人用</button><button id="kids-tab" class="audience" type="button">🌈 子供用</button></nav><div class="game-tabs"><button id="game-prize" class="selected" type="button">🎁 景品抽選</button><button id="game-bingo" type="button">🎱 ビンゴ抽選</button></div><button id="mode-light" type="button" aria-label="抽選区分切替" title="抽選区分を切替"></button><div class="draw-stage"><div class="draw-label">🎉 LUCKY NUMBER 🎉</div><div aria-live="polite" id="draw-number">--</div><div class="draw-sub">✦ BINGO PRIZE DRAW ✦</div></div><div id="result">STARTで抽選！</div><div id="prize-result" aria-live="polite"></div><button id="start">▶ START</button><p id="hint">景品は一度当たると抽選対象から外れます</p><section id="bingo-view"><div class="bingo-card"><div style="font-weight:900;color:#b73b77">🎱 GT BINGO GAME（大人・子供共通）🎱</div><div id="bingo-letter" style="font-size:28px;font-weight:900">READY</div><div id="bingo-number" class="bingo-number">--</div><div id="bingo-count">0 / 75 抽選済み</div></div><div class="bingo-actions"><button id="bingo-start">🥁 ビンゴ START</button><button id="bingo-check-btn" class="secondary">📋 当選番号を確認</button></div><div id="bingo-check" class="bingo-card"><h2>🎱 抽選済み番号一覧</h2><p class="bingo-check-note" id="bingo-range-note">黄色が抽選済み</p><div id="bingo-board" class="bingo-board"></div><p id="bingo-history" class="bingo-history"></p><div class="bingo-actions"><button id="bingo-reset" class="secondary">ビンゴ履歴をリセット</button><button id="bingo-check-close" class="secondary">閉じる</button></div></div></section><section id="admin"><h2>管理設定</h2><div class="controls"><label><input id="sound-enabled" type="checkbox" checked> 効果音を鳴らす</label><button class="secondary" id="test-sound" type="button">音を試す ♪</button></div><p style="font-size:12px;color:#bbb">抽選中はスネアとバスドラムのドラムロール、当選時はシンバルと和音のファンファーレが鳴ります。端末の音量も確認してください。</p><p style="font-size:13px;color:#bbb">参加区分ごとに抽選対象が異なります。イベント案内ではスタッフ賞とゲスト参加賞を区別してください。</p><div class="controls"><strong>抽選区分</strong><button class="secondary" id="staff">スタッフ賞</button><button class="secondary" id="guest">ゲスト参加賞</button><span class="pill" id="mode"></span></div><div class="controls"><span class="pill" id="remaining-admin"></span></div><div class="controls"><label>景品総数 <input id="count" max="200" min="2" type="number" value="30"/></label><button id="apply">景品数を変更</button></div><p class="top-instructions">各景品の名称を入力し、上位景品にチェックを入れてください（初期値は1〜5番）。</p><div class="prizes" id="prizes"></div><details><summary>抽選履歴</summary><div id="history"></div></details><div class="controls"><button class="danger" id="reset">抽選履歴をリセット</button><button class="secondary" id="close">設定を閉じる</button></div><p style="font-size:12px;color:#aaa">設定・履歴はこの端末のブラウザに保存されます。ブラウザデータ削除や別端末への移動では引き継がれません。</p></section><footer>GT BINGO DRAW</footer></main><script>
+const key='gt-bingo-v10';
+const makeState=()=>({mode:'staff',prizes:Array.from({length:30},(_,i)=>({name:'景品 '+(i+1),top:i<5,taken:false})),history:[]});
+let groups={adult:makeState(),kids:makeState()},audience='adult';
+try{const stored=JSON.parse(localStorage.getItem(key));if(stored&&stored.groups){for(const k of ['adult','kids'])if(stored.groups[k]&&Array.isArray(stored.groups[k].prizes))groups[k]=stored.groups[k];audience=stored.audience==='kids'?'kids':'adult'}else{const old=JSON.parse(localStorage.getItem('gt-bingo-v1'));if(old&&Array.isArray(old.prizes))groups.adult=old}}catch(e){try{const old=JSON.parse(localStorage.getItem('gt-bingo-v1'));if(old&&Array.isArray(old.prizes))groups.adult=old}catch{}}
+let state=groups[audience];let spinning=false;let soundEnabled=true;try{soundEnabled=localStorage.getItem('gt-bingo-sound')!=='off'}catch{};let audioCtx=null;
+const $=id=>document.getElementById(id);
+function save(){try{localStorage.setItem(key,JSON.stringify({groups,audience}))}catch(e){console.warn('保存できません',e)}}
+function audio(){if(!soundEnabled)return null;try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();return audioCtx}catch{return null}}
+function tone(freq,duration=0.09,delay=0,type='sine',volume=0.08){const a=audio();if(!a)return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+delay;o.type=type;o.frequency.setValueAtTime(freq,t);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.001,volume),t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+duration);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+duration+.02)}
+let drumNoise=null;
+function noiseHit(delay=0,volume=.12,kind='snare'){
+ const a=audio();if(!a)return;const t=a.currentTime+delay;
+ if(!drumNoise){const n=a.createBuffer(1,Math.floor(a.sampleRate*.7),a.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;drumNoise=n}
+ const src=a.createBufferSource(),hp=a.createBiquadFilter(),g=a.createGain();src.buffer=drumNoise;
+ hp.type=kind==='cymbal'?'highpass':'bandpass';hp.frequency.value=kind==='cymbal'?4500:1900;hp.Q.value=.65;
+ const dur=kind==='cymbal'?.58:.13;g.gain.setValueAtTime(Math.max(.0001,volume),t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+ src.connect(hp);hp.connect(g);g.connect(a.destination);src.start(t);src.stop(t+dur+.01);
+}
+function kick(delay=0,volume=.2){const a=audio();if(!a)return;const t=a.currentTime+delay,o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.setValueAtTime(165,t);o.frequency.exponentialRampToValueAtTime(48,t+.17);g.gain.setValueAtTime(Math.max(.001,volume),t);g.gain.exponentialRampToValueAtTime(.0001,t+.23);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+.24)}
+function drumHit(delay=0,volume=.15,accent=false){noiseHit(delay,volume*(accent?1.2:1),'snare');kick(delay,volume*(accent?1.25:.6));if(accent)noiseHit(delay,volume*.75,'cymbal')}
+function chord(notes,delay,duration=.35,volume=.07){notes.forEach((n,i)=>tone(n,duration,delay,'triangle',volume/(1+i*.14)))}
+function fanfare(){chord([392,494,587],.42,.22,.065);chord([440,554,659],.69,.23,.07);chord([523,659,784,1047],.99,.95,.09);tone(1047,.9,.99,'sine',.045);noiseHit(.99,.16,'cymbal')}
+function drumFinal(){drumHit(0,.27,true);drumHit(.19,.32,true);drumHit(.38,.4,true);fanfare()}
+function drumRollPreview(){for(let i=0;i<24;i++){const d=i*.105;drumHit(d,.08+i*.004,i%4===0)}drumFinalDelayed(2.6)}
+function drumFinalDelayed(delay){drumHit(delay,.27,true);drumHit(delay+.19,.32,true);drumHit(delay+.38,.4,true);chord([392,494,587],delay+.8,.22,.065);chord([440,554,659],delay+1.07,.23,.07);chord([523,659,784,1047],delay+1.37,.85,.09);noiseHit(delay+1.37,.16,'cymbal')}
+
+function eligible(){return state.prizes.map((p,i)=>({...p,i})).filter(p=>!p.taken&&(audience==='kids'||state.mode==='staff'||!p.top))}
+function randomIndex(n){if(globalThis.crypto&&crypto.getRandomValues){const a=new Uint32Array(1),limit=Math.floor(4294967296/n)*n;do{crypto.getRandomValues(a)}while(a[0]>=limit);return a[0]%n}return Math.floor(Math.random()*n)}
+function render(){const pool=eligible();document.body.classList.toggle('kids-theme',audience==='kids');$('adult-tab').classList.toggle('active',audience==='adult');$('kids-tab').classList.toggle('active',audience==='kids');$('sound-enabled').checked=soundEnabled;$('mode-light').classList.toggle('lit',state.mode==='staff');$('mode-light').disabled=spinning;$('mode-light').setAttribute('aria-pressed',String(state.mode==='staff'));$('mode').textContent=state.mode==='staff'?'スタッフ賞':'ゲスト参加賞';$('staff').style.background=state.mode==='staff'?'#ff8a00':'#35354b';$('guest').style.background=state.mode==='guest'?'#ff8a00':'#35354b';$('remaining-admin').textContent=`抽選可能 ${pool.length}個 / 当選済み ${state.prizes.filter(p=>p.taken).length}個`;$('count').value=state.prizes.length;$('prizes').innerHTML='';state.prizes.forEach((p,i)=>{const d=document.createElement('div');d.className='prize'+(p.taken?' taken':'');const head=document.createElement('strong');head.textContent=`No.${i+1}${p.taken?' ✓ 済':''}`;const input=document.createElement('input');input.value=p.name;input.setAttribute('aria-label',`景品${i+1}の名称`);input.onchange=()=>{p.name=input.value;save()};const label=document.createElement('label');const check=document.createElement('input');check.type='checkbox';check.checked=p.top;check.onchange=()=>{p.top=check.checked;save()};label.append(check,document.createTextNode('上位景品'));d.append(head,input,label);$('prizes').append(d)});$('history').textContent=state.history.length?state.history.map(h=>audience==='kids'?`${h.number}番 ${h.name}`:`${h.number}番 ${h.name}（${h.mode==='staff'?'スタッフ賞':'ゲスト参加賞'}）`).join(' ／ '):'履歴なし';$('start').disabled=spinning||!pool.length;$('start').textContent=spinning?'🥁 抽選中…':pool.length?'▶ START':'抽選終了';if(!pool.length&&!spinning)$('result').textContent='抽選できる景品がありません'}
+function switchAudience(next){if(spinning||next===audience)return;audience=next;state=groups[audience];save();$('draw-number').textContent='--';$('result').textContent='STARTで抽選！';$('prize-result').textContent='';document.querySelector('.draw-stage').classList.remove('win','active');$('admin').classList.remove('open');render()}
+$('adult-tab').onclick=()=>switchAudience('adult');$('kids-tab').onclick=()=>switchAudience('kids');
+$('gear').onclick=()=>{$('admin').classList.toggle('open')};$('close').onclick=()=>$('admin').classList.remove('open');
+function setMode(mode){if(spinning||audience==='kids')return;state.mode=mode;save();$('result').textContent='STARTで抽選！';$('prize-result').textContent='';$('draw-number').textContent='--';render()}$('staff').onclick=()=>setMode('staff');$('guest').onclick=()=>setMode('guest');$('mode-light').onclick=()=>{if(audience==='adult')setMode(state.mode==='staff'?'guest':'staff')};
+$('apply').onclick=()=>{if(spinning)return;const n=Number($('count').value);if(!Number.isInteger(n)||n<2||n>200){alert('景品数は2〜200にしてください');return}if(n<state.prizes.length&&state.prizes.slice(n).some(p=>p.taken)&&!confirm('削除範囲に当選済み景品があります。続けますか？'))return;state.prizes=Array.from({length:n},(_,i)=>state.prizes[i]||{name:'景品 '+(i+1),top:false,taken:false});save();render()};
+$('reset').onclick=()=>{if(spinning)return;if(confirm('すべての当選履歴を消して、全景品を再び抽選対象に戻しますか？')){state.prizes.forEach(p=>p.taken=false);state.history=[];save();$('draw-number').textContent='--';$('result').textContent='STARTで抽選！';$('prize-result').textContent='';render()}};
+$('start').onclick=()=>{if(spinning)return;const pool=eligible();if(!pool.length)return;spinning=true;const winner=pool[randomIndex(pool.length)];const stage=document.querySelector('.draw-stage');stage.classList.remove('win');stage.classList.add('active');$('result').textContent='抽選中…';$('prize-result').textContent='';audio();drumHit(0,.12,true);render();const start=performance.now(),duration=3400;let last=-Infinity;function tick(t){const x=Math.min(1,(t-start)/duration);const interval=40+430*x*x*x;if(t-last>=interval&&x<1){$('draw-number').textContent=String(pool[randomIndex(pool.length)].i+1);last=t;drumHit(0,.11+.10*x,x>.82)}if(x<1){requestAnimationFrame(tick)}else{stage.classList.remove('active');stage.classList.add('win');$('draw-number').textContent=String(winner.i+1);state.prizes[winner.i].taken=true;state.history.unshift({number:winner.i+1,name:winner.name,mode:audience==='kids'?'kids':state.mode});save();spinning=false;$('result').textContent=`🎊 ${winner.i+1}番 当選！ 🎊`;$('prize-result').textContent=winner.name;drumFinal();render()}}requestAnimationFrame(tick)};
+$('sound-enabled').onchange=e=>{soundEnabled=e.target.checked;try{localStorage.setItem('gt-bingo-sound',soundEnabled?'on':'off')}catch{};if(soundEnabled)tone(660,.15)};$('test-sound').onclick=()=>{if(!soundEnabled){alert('効果音をオンにしてください');return}drumRollPreview()};render();
+// ビンゴ数字抽選は景品抽選とは独立して保存
+const bingoKey='gt-bingo-numbers-v13-shared';
+let bingoNumbers=[],gameView='prize',bingoBusy=false;
+let bingoConfig={max:75,speed:'normal'};
+try{const cfg=JSON.parse(localStorage.getItem('gt-bingo-config-v16'));if(cfg&&[75,90].includes(cfg.max)&&['fast','normal','slow'].includes(cfg.speed))bingoConfig=cfg}catch(e){}
+function saveBingoConfig(){try{localStorage.setItem('gt-bingo-config-v16',JSON.stringify(bingoConfig))}catch(e){}}
+function bingoColumnSize(){return bingoConfig.max/5}
+
+try{
+ const saved=JSON.parse(localStorage.getItem(bingoKey));
+ if(Array.isArray(saved))bingoNumbers=[...new Set(saved.filter(n=>Number.isInteger(n)&&n>=1&&n<=75))];
+ else {
+  const previous=JSON.parse(localStorage.getItem('gt-bingo-numbers-v12'));
+  if(previous&&typeof previous==='object'){
+   // Merge previous adult and kids draws so previously called numbers cannot repeat.
+   bingoNumbers=[...new Set([...(Array.isArray(previous.adult)?previous.adult:[]),...(Array.isArray(previous.kids)?previous.kids:[])].filter(n=>Number.isInteger(n)&&n>=1&&n<=75))];
+   localStorage.setItem(bingoKey,JSON.stringify(bingoNumbers));
+  }
+ }
+}catch(e){console.warn(e)}
+function saveBingo(){try{localStorage.setItem(bingoKey,JSON.stringify(bingoNumbers))}catch(e){console.warn(e)}}
+function bingoLetter(n){return 'BINGO'[Math.floor((n-1)/bingoColumnSize())]}
+function renderBingo(){const nums=bingoNumbers;$('bingo-count').textContent=`${nums.length} / ${bingoConfig.max} 抽選済み`;$('bingo-start').disabled=bingoBusy||spinning||nums.length>=bingoConfig.max;$('bingo-start').textContent=bingoBusy?'🥁 抽選中…':nums.length>=bingoConfig.max?'抽選終了':'🥁 ビンゴ START';const last=nums.at(-1);if(!bingoBusy){$('bingo-number').textContent=last||'--';$('bingo-letter').textContent=last?bingoLetter(last):'READY'}$('bingo-range-note').textContent='黄色が抽選済み。各列 '+bingoColumnSize()+' 番ずつ（1〜'+bingoConfig.max+'）';const board=$('bingo-board');board.replaceChildren();for(let col=0;col<5;col++){const div=document.createElement('div');div.className='bingo-column';const head=document.createElement('div');head.className='bingo-head';head.textContent='BINGO'[col];div.append(head);for(let j=1;j<=bingoColumnSize();j++){const n=col*bingoColumnSize()+j,cell=document.createElement('div');cell.className='bingo-cell'+(nums.includes(n)?' hit':'');cell.textContent=n;div.append(cell)}board.append(div)}$('bingo-history').textContent='抽選順：'+(nums.length?nums.map(n=>bingoLetter(n)+'-'+n).join(' → '):'まだありません')}
+function setGame(view){if(spinning||bingoBusy)return;gameView=view;document.body.classList.toggle('bingo-on',view==='bingo');$('game-prize').classList.toggle('selected',view==='prize');$('game-bingo').classList.toggle('selected',view==='bingo');$('admin').classList.remove('open');renderBingo()}
+$('game-prize').onclick=()=>setGame('prize');$('game-bingo').onclick=()=>setGame('bingo');
+$('bingo-check-btn').onclick=()=>{$('bingo-check').classList.toggle('open');renderBingo()};
+$('bingo-check-close').onclick=()=>$('bingo-check').classList.remove('open');
+$('bingo-reset').onclick=()=>{if(bingoBusy||spinning)return;if(confirm('大人・子供共通のビンゴ抽選履歴をリセットしますか？（景品履歴は消えません）')){bingoNumbers=[];saveBingo();renderBingo()}};
+$('bingo-start').onclick=()=>{if(bingoBusy||spinning)return;const nums=bingoNumbers;const pool=Array.from({length:bingoConfig.max},(_,i)=>i+1).filter(n=>!nums.includes(n));if(!pool.length)return;const winner=pool[randomIndex(pool.length)];bingoBusy=true;renderBingo();audio();const start=performance.now(),duration=({fast:1600,normal:3000,slow:5000}[bingoConfig.speed]);let last=-Infinity;function tick(t){const x=Math.min(1,(t-start)/duration),interval=45+350*x*x*x;if(t-last>=interval&&x<1){const n=pool[randomIndex(pool.length)];$('bingo-number').textContent=n;$('bingo-letter').textContent=bingoLetter(n);last=t;drumHit(0,.12,x>.8)}if(x<1)requestAnimationFrame(tick);else{nums.push(winner);saveBingo();bingoBusy=false;$('bingo-number').textContent=winner;$('bingo-letter').textContent=bingoLetter(winner)+' 🎉';drumFinal();renderBingo()}}requestAnimationFrame(tick)};
+const oldSwitchAudience=switchAudience;switchAudience=function(next){if(bingoBusy)return;oldSwitchAudience(next);renderBingo()};
+renderBingo();
+
+// v16 settings: keep existing prize settings intact and add a separate bingo settings panel.
+(function initBingoSettings(){
+ const admin=$('admin');
+ const tabs=document.createElement('nav');tabs.className='settings-tabs';
+ tabs.innerHTML='<button type="button" id="settings-prize-tab" class="selected">🎁 景品設定</button><button type="button" id="settings-bingo-tab">🎱 ビンゴ設定</button>';
+ const prizePanel=document.createElement('div');prizePanel.id='prize-settings';
+ while(admin.firstChild)prizePanel.appendChild(admin.firstChild);
+ const bingoPanel=document.createElement('section');bingoPanel.id='bingo-settings';
+ bingoPanel.innerHTML=`<h2>🎱 ビンゴ設定（大人・子供共通）</h2>
+ <div class="bingo-setting-row"><label for="bingo-range">抽選番号</label><select id="bingo-range"><option value="75">1〜75番</option><option value="90">1〜90番</option></select></div>
+ <div class="bingo-setting-row"><label for="bingo-speed">抽選スピード</label><select id="bingo-speed"><option value="fast">速い（約1.6秒）</option><option value="normal">普通（約3秒）</option><option value="slow">ゆっくり（約5秒）</option></select></div>
+ <div class="bingo-setting-row"><label><input type="checkbox" id="bingo-sound-toggle"> 効果音を鳴らす</label><button type="button" id="bingo-sound-test">音を試す ♪</button></div>
+ <p class="settings-note">手動で登録した番号も抽選済みとして扱い、次回以降の抽選から除外します。</p>
+ <div class="bingo-setting-row"><label for="bingo-manual">番号の手動登録・取り消し</label><input id="bingo-manual" type="number" min="1" max="75" inputmode="numeric" placeholder="番号"></div>
+ <div class="bingo-setting-row"><button type="button" id="bingo-manual-add">抽選済みに登録</button><button type="button" id="bingo-manual-remove">登録を取り消す</button></div>
+ <p class="settings-note" id="bingo-settings-status" role="status"></p>
+ <div class="bingo-setting-row"><button type="button" class="danger" id="bingo-settings-reset">ビンゴ履歴をリセット</button><button type="button" class="secondary" id="bingo-settings-close">設定を閉じる</button></div>
+ <p class="settings-note">設定と抽選履歴はこの端末のブラウザに保存されます。景品の設定・履歴には影響しません。</p>`;
+ admin.append(tabs,prizePanel,bingoPanel);
+ let currentTab='prize';
+ function selectTab(tab){currentTab=tab;prizePanel.style.display=tab==='prize'?'':'none';bingoPanel.classList.toggle('open',tab==='bingo');$('settings-prize-tab').classList.toggle('selected',tab==='prize');$('settings-bingo-tab').classList.toggle('selected',tab==='bingo');$('bingo-range').value=String(bingoConfig.max);$('bingo-speed').value=bingoConfig.speed;$('bingo-sound-toggle').checked=soundEnabled;$('bingo-manual').max=String(bingoConfig.max)}
+ $('settings-prize-tab').onclick=()=>selectTab('prize');$('settings-bingo-tab').onclick=()=>selectTab('bingo');
+ $('gear').onclick=()=>{const opening=!admin.classList.contains('open');admin.classList.toggle('open');if(opening)selectTab(gameView==='bingo'?'bingo':'prize')};
+ $('bingo-settings-close').onclick=()=>admin.classList.remove('open');
+ $('bingo-range').onchange=()=>{if(bingoBusy||spinning){alert('抽選中は変更できません');$('bingo-range').value=String(bingoConfig.max);return}const max=Number($('bingo-range').value);if(max===75&&bingoNumbers.some(n=>n>75)){if(!confirm('76〜90番の抽選済み番号があります。75番に戻すと、範囲外の履歴を削除します。続けますか？')){$('bingo-range').value=String(bingoConfig.max);return}bingoNumbers=bingoNumbers.filter(n=>n<=75);saveBingo()}bingoConfig.max=max;saveBingoConfig();$('bingo-manual').max=String(max);renderBingo()};
+ $('bingo-speed').onchange=()=>{bingoConfig.speed=$('bingo-speed').value;saveBingoConfig()};
+ $('bingo-sound-toggle').onchange=()=>{$('sound-enabled').checked=$('bingo-sound-toggle').checked;$('sound-enabled').onchange({target:$('sound-enabled')})};
+ $('bingo-sound-test').onclick=()=>{if(!soundEnabled){alert('効果音をオンにしてください');return}drumRollPreview()};
+ function editNumber(add){if(bingoBusy||spinning){alert('抽選中は変更できません');return}const n=Number($('bingo-manual').value),msg=$('bingo-settings-status');if(!Number.isInteger(n)||n<1||n>bingoConfig.max){msg.textContent='1〜'+bingoConfig.max+'の整数を入力してください';return}const exists=bingoNumbers.includes(n);if(add){if(exists){msg.textContent=n+'番は登録済みです';return}bingoNumbers.push(n);msg.textContent=n+'番を登録しました'}else{if(!exists){msg.textContent=n+'番は登録されていません';return}if(!confirm(n+'番の抽選済み登録を取り消しますか？'))return;bingoNumbers=bingoNumbers.filter(x=>x!==n);msg.textContent=n+'番を取り消しました'}saveBingo();renderBingo()}
+ $('bingo-manual-add').onclick=()=>editNumber(true);$('bingo-manual-remove').onclick=()=>editNumber(false);
+ $('bingo-settings-reset').onclick=()=>{if(bingoBusy||spinning)return;if(confirm('大人・子供共通のビンゴ履歴をすべて消しますか？ 景品履歴は消えません。')){bingoNumbers=[];saveBingo();renderBingo();$('bingo-settings-status').textContent='ビンゴ履歴をリセットしました'}};
+ selectTab('prize');renderBingo();
+})();
+</script></body></html>
